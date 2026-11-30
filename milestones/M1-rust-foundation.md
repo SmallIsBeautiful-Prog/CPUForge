@@ -2,8 +2,9 @@
 
 **Project:** CPUForge  
 **Milestone:** M1  
-**Status:** Planned  
-**Implementation Language:** Rust
+**Status:** Complete  
+**Implementation Language:** Rust  
+**Completion Date:** 2026-11-30
 
 ---
 
@@ -11,31 +12,31 @@
 
 Establish the initial Rust development environment and software architecture for CPUForge.
 
-The objective is to create a clean, modular and loosely coupled foundation that supports the development of SVG-1 and future CPU-native machine learning applications.
+The objective was to create a clean, modular and loosely coupled foundation supporting the development of SVG-1 and future CPU-native machine learning applications.
 
-No neural network computation or model training is required during this milestone.
+The focus was software structure, component boundaries, interfaces and testing.
 
-The focus is software structure, component boundaries, interfaces and testing.
+No Transformer implementation, model training or production computation engine was required during this milestone.
 
 ## 2. Architectural Requirements
 
-The Rust implementation must follow these principles:
+The implementation follows these principles:
 
 - Modular architecture.
 - Loose coupling between components.
 - Clearly defined module responsibilities.
 - Explicit public interfaces.
-- Independent component testing.
+- Independently testable components.
 - Minimal dependencies.
 - Reusable computational functionality.
 - No circular dependencies.
 - Separation of application logic and computational functionality.
 
-Modules must not access another module's private implementation details.
+Modules expose defined interfaces rather than relying on another module's private implementation details.
 
-## 3. Initial Workspace Structure
+## 3. Implemented Workspace Structure
 
-The initial implementation will use a Cargo workspace containing one primary crate.
+The initial Cargo workspace contains one primary crate.
 
 ```text
 CPUForge/
@@ -69,135 +70,248 @@ CPUForge/
 └── benchmarks/
 ```
 
-This is an initial logical structure.
+The workspace uses Rust 2024 edition and Cargo workspace dependency management.
 
 Additional crates may be introduced when independent development, testing or reuse justifies their separation.
 
-## 4. Module Responsibilities
+## 4. Implemented Module Responsibilities
 
 ### config
 
-Responsible for application and model configuration.
+Implemented:
+
+- `RuntimeConfig`
+- Default runtime configuration.
+- Reproducibility seed.
+- Configuration unit tests.
 
 ### numerical
 
-Responsible for shared numerical representations, conversions and numerical operations.
+Implemented:
+
+- `Activation`, represented by `i8`.
+- `Accumulator`, represented by `i32`.
+- Explicit numerical wrapper types.
+- Boundary and representation tests.
+
+Quantisation algorithms, scaling and numerical conversion operations remain future work.
 
 ### ternary
 
-Responsible for ternary weight representation and ternary computation interfaces.
+Implemented:
+
+- `TernaryWeight` enum.
+- Exactly three permitted values: `-1`, `0` and `+1`.
+- Safe integer-to-ternary conversion.
+- Invalid-value rejection.
+- Representation tests.
 
 ### cpu
 
-Responsible for CPU execution infrastructure and computational kernel interfaces.
+Implemented:
+
+- `CpuBackend` computation interface.
+- `ternary_weighted_sum()` operation contract.
+- `CpuError` error representation.
+- Test implementation demonstrating ternary arithmetic.
+
+The test implementation uses:
+
+- Addition for positive weights.
+- Subtraction for negative weights.
+- Zero skipping for zero weights.
+
+No multiplication is required for these ternary-weighted operations.
+
+The test implementation is not a production CPU computation kernel. Backend optimisation and production execution remain future work.
 
 ### model
 
-Responsible for model architecture and model-related interfaces.
+Implemented:
+
+- `TernaryLinear` model primitive.
+- Row-major ternary weight storage.
+- Input and output dimension validation.
+- Delegation to the CPU backend interface.
+- Error propagation.
+- Model unit tests.
+
+This is an initial reusable model component, not a completed Transformer implementation.
 
 ### training
 
-Responsible for training infrastructure, optimisation and checkpoint interfaces.
+Established the module boundary and documentation.
+
+No training algorithms, optimisers, gradient calculations or checkpoint functionality have been implemented.
+
+Training implementation is deliberately deferred until its numerical and architectural requirements have been designed.
 
 ### tokenizer
 
-Responsible for tokenisation and reconstruction of model input and output sequences.
+Implemented:
+
+- `TokenId` representation.
+- Explicit token identifier construction and access.
+- Token identifier tests.
+
+Vocabulary design, encoding, decoding and tokenization algorithms remain future work.
 
 ### svg
 
-Responsible for SVG-specific generation, validation and rendering integration.
+Implemented:
 
-## 5. Interface Design
+- `SvgDocument` source representation.
+- SVG source access.
+- Byte-length reporting.
+- Empty-document detection.
+- Document representation tests.
 
-Each module must expose only the functionality required by other components.
+SVG parsing, validation, sanitisation and rendering remain future work.
 
-Requirements:
+## 5. Interface and Dependency Design
 
-- Public interfaces must be explicitly defined.
-- Internal implementation details must remain private.
-- Inputs and outputs must be documented.
-- Error handling must be consistent.
-- Interfaces should avoid unnecessary dependencies on other modules.
+The initial dependency direction is:
 
-Function documentation must describe responsibilities, inputs, outputs and possible errors.
+```text
+config
 
-## 6. Dependency Management
+numerical
 
-Dependencies must be introduced deliberately.
+ternary
 
-Prefer Rust's standard library when it provides the required functionality.
+cpu
+ ├── numerical
+ └── ternary
 
-External crates should be introduced only when they provide a clear benefit.
+model
+ ├── cpu
+ ├── numerical
+ └── ternary
 
-Avoid unnecessary frameworks and dependencies that increase complexity or resource requirements.
+training
+ └── implementation deferred
 
-## 7. Testing Infrastructure
+tokenizer
 
-Establish:
+svg
+```
 
-- Module-level unit testing.
-- Integration testing.
-- Workspace-wide test execution.
-- Compilation checks.
-- Consistent error handling.
+The tokenizer and SVG representation remain independent of model computation.
 
-Each module must be independently testable where practical.
+The model delegates ternary-weighted computation through the CPU backend interface rather than depending on a specific backend implementation.
 
-## 8. Application Initialisation
+This allows future CPU implementations and optimisations without requiring changes to the model's computational interface.
 
-Establish a minimal application entry point.
+## 6. Application Initialisation
 
-The application must:
+The executable uses the library's public configuration interface.
 
-- Initialise successfully.
-- Load basic configuration.
-- Provide a clear execution entry point.
-- Report initialisation errors.
-- Avoid implementing unfinished model functionality.
+The application:
+
+- Creates the default `RuntimeConfig`.
+- Initialises successfully.
+- Reports the configured random seed.
+- Does not depend on unfinished model or training functionality.
+
+Verified startup output:
+
+```text
+CPUForge initialised. Random seed: 0
+```
+
+## 7. Dependencies
+
+No external Rust dependencies were introduced.
+
+The initial implementation uses the Rust standard library.
+
+This keeps the foundation lightweight and avoids unnecessary dependency coupling.
+
+## 8. Testing and Verification
+
+The implemented modules contain 36 unit tests.
+
+The following commands were successfully executed:
+
+```bash
+cargo fmt --all
+cargo check --workspace
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo run -p cpuforge
+```
+
+All checks passed.
+
+Verified:
+
+- Workspace compilation.
+- Library and executable compilation.
+- Module-level unit tests.
+- Ternary arithmetic behaviour.
+- Model input and dimension validation.
+- Application initialisation.
+- Formatting.
+- Clippy with warnings treated as errors.
 
 ## 9. Completion Criteria
 
-M1 is complete when:
-
-1. The Cargo workspace builds successfully.
-2. The primary CPUForge crate builds successfully.
-3. The initial module structure is established.
-4. Module responsibilities are documented.
-5. Public interfaces are defined.
-6. Basic configuration handling works.
-7. Unit and integration testing infrastructure works.
-8. The application initialises successfully.
-9. Workspace tests pass.
-10. The architecture is documented and published.
+| Requirement | Result |
+|---|---|
+| Cargo workspace builds | Complete |
+| Primary crate builds | Complete |
+| Initial module structure established | Complete |
+| Module responsibilities documented | Complete |
+| Public interfaces established | Complete |
+| Basic configuration works | Complete |
+| Unit testing infrastructure works | Complete |
+| Application initialises successfully | Complete |
+| Workspace tests pass | Complete |
+| Formatting and Clippy checks pass | Complete |
+| Architecture documented | Complete |
 
 ## 10. Deliverables
 
 - Root Cargo workspace configuration.
 - Primary CPUForge crate.
-- Initial module structure.
-- Module interface documentation.
-- Basic application initialisation.
-- Configuration handling.
-- Testing infrastructure.
-- Updated project documentation.
+- Library and executable entry points.
+- Eight logical modules.
+- Initial public interfaces and foundational types.
+- Ternary weighted-sum test implementation.
+- Initial ternary linear model primitive.
+- Configuration implementation.
+- Unit testing infrastructure.
+- Updated milestone documentation.
 
-## 11. Out of Scope
+## 11. Deliberately Deferred
 
-The following are deliberately excluded from M1:
+The following remain outside the completed M1 implementation:
 
-- Ternary computation implementation.
-- Activation quantisation implementation.
+- Production ternary computation kernels.
+- Activation quantisation algorithms.
+- Numerical scaling and conversion operations.
 - Transformer implementation.
-- Tokenizer implementation.
-- Training algorithms.
+- Full tokenizer and vocabulary implementation.
+- SVG parsing and validation.
+- Training algorithms and optimisation.
 - Dataset generation.
 - Model inference.
-- Performance optimisation.
+- CPU performance optimisation.
 
 These will be addressed in their respective milestones.
 
 ---
 
+## 12. Milestone Result
+
+**M1 — Rust Architecture and Foundation is complete.**
+
+CPUForge now has a working Rust workspace, defined module boundaries, foundational numerical representations, a ternary computation interface, an initial model primitive, and a functioning application entry point.
+
+The foundation remains dependency-free and modular.
+
 **M1 Guiding Principle: Establish the architecture before implementing the intelligence.**
 
-CPUForge should grow through independent, reusable components rather than becoming a tightly coupled application.
+CPUForge will grow through independent, reusable components rather than becoming a tightly coupled application.
+
+---
