@@ -29,7 +29,7 @@ The development process prioritises:
 | Milestone | Objective | Status |
 |---|---|---|
 | M0 | Project Foundation | Complete |
-| M1 | Rust Architecture and Foundation | Planned |
+| M1 | Rust Architecture and Foundation | Complete |
 | M2 | Numerical Infrastructure | Planned |
 | M3 | Ternary Computation Engine | Planned |
 | M4 | SVG Language and Tokenizer | Planned |
