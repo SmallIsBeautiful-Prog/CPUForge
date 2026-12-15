@@ -8,12 +8,18 @@
 
 use crate::numerical::{Accumulator, Activation};
 use crate::ternary::TernaryWeight;
+mod scalar;
+
+pub use scalar::ScalarCpuBackend;
 
 /// Errors returned by CPU computation operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CpuError {
     /// The activation and weight collections have different lengths.
     LengthMismatch,
+
+    /// The accumulator exceeded the supported i32 range.
+    AccumulatorOverflow,
 }
 
 /// Defines the interface for CPU-based ternary computation.
