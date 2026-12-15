@@ -30,7 +30,7 @@ The development process prioritises:
 |---|---|---|
 | M0 | Project Foundation | Complete |
 | M1 | Rust Architecture and Foundation | Complete |
-| M2 | Numerical Infrastructure | Planned |
+| M2 | Numerical Infrastructure | Complete |
 | M3 | Ternary Computation Engine | Planned |
 | M4 | SVG Language and Tokenizer | Planned |
 | M5 | Transformer Model and Inference | Planned |
