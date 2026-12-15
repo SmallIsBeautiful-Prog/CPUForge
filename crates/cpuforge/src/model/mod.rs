@@ -1,4 +1,4 @@
-//! Neural network architecture
+// Neural network architecture
 
 //! Model components and reusable model primitives.
 //!
@@ -108,34 +108,7 @@ impl TernaryLinear {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    struct TestBackend;
-
-    impl CpuBackend for TestBackend {
-        fn ternary_weighted_sum(
-            &self,
-            activations: &[Activation],
-            weights: &[TernaryWeight],
-        ) -> Result<Accumulator, CpuError> {
-            if activations.len() != weights.len() {
-                return Err(CpuError::LengthMismatch);
-            }
-
-            let mut total = 0_i32;
-
-            for (activation, weight) in activations.iter().zip(weights.iter()) {
-                let value = i32::from(activation.value());
-
-                match weight {
-                    TernaryWeight::Negative => total -= value,
-                    TernaryWeight::Zero => {}
-                    TernaryWeight::Positive => total += value,
-                }
-            }
-
-            Ok(Accumulator::new(total))
-        }
-    }
+    use crate::cpu::ScalarCpuBackend;
 
     #[test]
     fn creates_valid_linear_layer() {
@@ -207,7 +180,7 @@ mod tests {
             Activation::new(30),
         ];
 
-        let output = layer.forward(&input, &TestBackend).unwrap();
+        let output = layer.forward(&input, &ScalarCpuBackend).unwrap();
 
         assert_eq!(output, vec![Accumulator::new(-10), Accumulator::new(0)]);
     }
@@ -220,7 +193,7 @@ mod tests {
 
         let input = [Activation::new(10)];
 
-        let result = layer.forward(&input, &TestBackend);
+        let result = layer.forward(&input, &ScalarCpuBackend);
 
         assert_eq!(
             result,
