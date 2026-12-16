@@ -99,3 +99,30 @@ The following checks must pass:
 ## Milestone Outcome
 
 A working, reusable scalar CPU computation engine providing the numerical foundation for subsequent model components.
+
+### Implementation Progress — 15 December 2026
+
+**Completed:**
+- Implemented the scalar CPU backend in `cpu/scalar.rs`.
+- Added ternary-weighted computation using positive, negative and zero weights.
+- Added checked `i32` accumulation with explicit overflow handling.
+- Added validation for mismatched input and weight lengths.
+- Integrated `ScalarCpuBackend` with the model's `TernaryLinear` tests.
+- Replaced the test-only backend with the real scalar implementation.
+
+**Verification:**
+- `cargo fmt --all -- --check` — passed.
+- `cargo check --workspace` — passed.
+- `cargo test --workspace` — 62 passed, 0 failed.
+- `cargo clippy --workspace --all-targets -- -D warnings` — passed.
+
+**Published implementation:**
+- Commit: `eab75f8` — Implement scalar ternary CPU backend.
+- Commit: `b17c9c6` — Integrate scalar backend with model layer.
+
+**Remaining M3 work:**
+- Establish reproducible scalar computation benchmarks.
+- Record an initial performance baseline.
+- Evaluate future optimisation opportunities only when supported by benchmark evidence.
+
+M3 remains In Progress. No performance claims have been made because benchmarking has not yet been completed.
