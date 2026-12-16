@@ -120,9 +120,39 @@ A working, reusable scalar CPU computation engine providing the numerical founda
 - Commit: `eab75f8` — Implement scalar ternary CPU backend.
 - Commit: `b17c9c6` — Integrate scalar backend with model layer.
 
+### Initial Benchmark Results — 16 December 2026
+
+**Benchmark:** `benches/scalar_baseline.rs`
+
+**Methodology:**
+- Optimised Rust benchmark build (`cargo bench`).
+- Input sizes: 64, 256, 1,024 and 4,096 elements.
+- Deterministic activation and ternary-weight data.
+- Approximately equal proportions of positive, negative and zero weights.
+- 1,000 warm-up iterations.
+- Five measurement rounds per input size.
+- Median execution time reported.
+- No external benchmark dependencies.
+
+**Results:**
+
+| Elements | Run 1 (ns/op) | Run 2 (ns/op) |
+|---:|---:|---:|
+| 64 | 70.74 | 70.97 |
+| 256 | 282.42 | 282.39 |
+| 1,024 | 1,115.32 | 1,114.52 |
+| 4,096 | 4,448.35 | 4,443.74 |
+
+**Observations:**
+- Execution time scales approximately linearly with input size.
+- Measured cost remains close to 1.1 ns per element.
+- Two independent benchmark runs produced closely consistent results.
+
+These measurements establish an initial scalar baseline. They do not establish a performance improvement over another implementation or predict full model performance.
+
 **Remaining M3 work:**
-- Establish reproducible scalar computation benchmarks.
-- Record an initial performance baseline.
+- Review benchmark coverage and results.
+- Complete final verification.
 - Evaluate future optimisation opportunities only when supported by benchmark evidence.
 
-M3 remains In Progress. No performance claims have been made because benchmarking has not yet been completed.
+M3 remains In Progress.
