@@ -108,7 +108,7 @@ A working, reusable scalar CPU computation engine providing the numerical founda
 - Added checked `i32` accumulation with explicit overflow handling.
 - Added validation for mismatched input and weight lengths.
 - Integrated `ScalarCpuBackend` with the model's `TernaryLinear` tests.
-- Replaced the test-only backend with the real scalar implementation.
+- Updated model tests to use the real scalar implementation.
 
 **Verification:**
 - `cargo fmt --all -- --check` — passed.
@@ -133,6 +133,7 @@ A working, reusable scalar CPU computation engine providing the numerical founda
 - Five measurement rounds per input size.
 - Median execution time reported.
 - No external benchmark dependencies.
+- Input data allocated outside the timed measurement loop.
 
 **Results:**
 
@@ -150,9 +151,33 @@ A working, reusable scalar CPU computation engine providing the numerical founda
 
 These measurements establish an initial scalar baseline. They do not establish a performance improvement over another implementation or predict full model performance.
 
-**Remaining M3 work:**
-- Review benchmark coverage and results.
-- Complete final verification.
-- Evaluate future optimisation opportunities only when supported by benchmark evidence.
+### Final Correctness and Verification — 17 December 2026
 
-M3 remains In Progress.
+**Additional test coverage:**
+- Added explicit minimum and maximum `i8` activation boundary coverage through the scalar backend.
+- Added positive accumulator overflow testing through the scalar backend.
+- Added negative accumulator overflow testing through the scalar backend.
+- Verified that both overflow conditions return `CpuError::AccumulatorOverflow`.
+
+**Targeted verification:**
+- Scalar backend tests — 9 passed, 0 failed.
+
+**Full workspace verification:**
+- `cargo fmt --all -- --check` — passed.
+- `cargo check --workspace` — passed.
+- `cargo test --workspace` — 64 passed, 0 failed.
+- `cargo clippy --workspace --all-targets -- -D warnings` — passed with no warnings.
+
+**Benchmark review:**
+- Reviewed the initial scalar benchmark methodology and results.
+- Confirmed that the benchmark measures the real scalar backend through its public interface.
+- Confirmed that input allocation occurs outside the timed measurement loop.
+- Retained the mixed-weight distribution as the initial baseline.
+- All-positive, all-negative and all-zero distributions remain possible future benchmark extensions.
+- No optimisation was introduced without supporting benchmark evidence.
+
+**Remaining M3 work:**
+- Update and publish the final milestone documentation.
+- Complete the final milestone review before marking M3 as Complete.
+
+M3 remains In Progress pending final documentation and publication.

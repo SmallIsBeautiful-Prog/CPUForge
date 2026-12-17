@@ -144,4 +144,55 @@ mod tests {
 
         assert!(matches!(result, Err(CpuError::LengthMismatch)));
     }
+
+    #[test]
+    fn activation_i8_boundaries_are_handled_correctly() {
+        let backend = ScalarCpuBackend;
+
+        let activations = [
+            activation(i8::MIN),
+            activation(i8::MAX),
+            activation(i8::MIN),
+            activation(i8::MAX),
+        ];
+
+        let weights = [
+            TernaryWeight::Positive,
+            TernaryWeight::Positive,
+            TernaryWeight::Negative,
+            TernaryWeight::Negative,
+        ];
+
+        let result = backend
+            .ternary_weighted_sum(&activations, &weights)
+            .unwrap();
+
+        assert_eq!(result.value(), 0);
+    }
+
+    #[test]
+    fn positive_and_negative_accumulator_overflow_return_error() {
+        let backend = ScalarCpuBackend;
+
+        let count = (i32::MAX as usize / i8::MAX as usize) + 1;
+
+        let activations = vec![activation(i8::MAX); count];
+        let mut weights = vec![TernaryWeight::Positive; count];
+
+        let positive_result = backend.ternary_weighted_sum(&activations, &weights);
+
+        assert!(matches!(
+            positive_result,
+            Err(CpuError::AccumulatorOverflow)
+        ));
+
+        weights.fill(TernaryWeight::Negative);
+
+        let negative_result = backend.ternary_weighted_sum(&activations, &weights);
+
+        assert!(matches!(
+            negative_result,
+            Err(CpuError::AccumulatorOverflow)
+        ));
+    }
 }
