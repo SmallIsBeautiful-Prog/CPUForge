@@ -32,7 +32,7 @@ The development process prioritises:
 | M1 | Rust Architecture and Foundation | Complete |
 | M2 | Numerical Infrastructure | Complete |
 | M3 | Ternary Computation Engine | Complete |
-| M4 | SVG Language and Tokenizer | Planned |
+| M4 | SVG Language and Tokenizer | In Progress |
 | M5 | Transformer Model and Inference | Planned |
 | M6 | Training Infrastructure | Planned |
 | M7 | SVG Dataset and Training | Planned |
