@@ -1,7 +1,7 @@
 
 # M3 — Ternary Computation Engine
 
-**Status:** In Progress
+**Status:** Complete
 
 ## Objective
 
@@ -176,8 +176,13 @@ These measurements establish an initial scalar baseline. They do not establish a
 - All-positive, all-negative and all-zero distributions remain possible future benchmark extensions.
 - No optimisation was introduced without supporting benchmark evidence.
 
-**Remaining M3 work:**
-- Update and publish the final milestone documentation.
-- Complete the final milestone review before marking M3 as Complete.
+### Milestone Completion — 17 December 2026
 
-M3 remains In Progress pending final documentation and publication.
+**Completion review:**
+- All defined M3 completion criteria have been satisfied.
+- The scalar backend remains independent of model-specific structures.
+- Correctness, boundary values, input validation and overflow behaviour are covered by tests.
+- Initial benchmark methodology and results are documented.
+- All required workspace verification checks have passed.
+
+M3 is Complete.
